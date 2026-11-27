@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infográfico Digital Interativo: IoT &amp; 5G</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Space Grotesk -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome 6 for crisp vector icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        cyber: {
+                            dark: '#060913',
+                            card: '#0d1326',
+                            border: '#1e293b',
+                            cyan: '#00f0ff',
+                            purple: '#9d4edd',
+                            pink: '#ff007f'
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #060913;
+            color: #f8fafc;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(0, 240, 255, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 35%, rgba(157, 78, 221, 0.09) 0%, transparent 45%),
+                linear-gradient(to right, rgba(30, 41, 59, 0.2) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(30, 41, 59, 0.2) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+        }
+
+        .glass-panel {
+            background: rgba(13, 19, 38, 0.80);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 240, 255, 0.15);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(0, 240, 255, 0.07);
+        }
+
+        .glass-panel-purple {
+            background: rgba(13, 19, 38, 0.80);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(157, 78, 221, 0.25);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(157, 78, 221, 0.08);
+        }
+
+        .neon-text-cyan { text-shadow: 0 0 16px rgba(0, 240, 255, 0.65); }
+        .neon-text-purple { text-shadow: 0 0 16px rgba(157, 78, 221, 0.65); }
+
+        .neon-border-active {
+            border-color: #00f0ff !important;
+            box-shadow: 0 0 24px rgba(0, 240, 255, 0.28), inset 0 0 12px rgba(0, 240, 255, 0.1);
+        }
+
+        /* Icon badge for sector detail panel */
+        .sector-icon-badge {
+            width: 52px; height: 52px;
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        /* Custom Range Slider */
+        input[type=range] { -webkit-appearance: none; appearance: none; background: transparent; }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none; appearance: none;
+            height: 22px; width: 22px; border-radius: 50%;
+            background: #00f0ff; box-shadow: 0 0 14px #00f0ff;
+            cursor: pointer; margin-top: -9px; transition: transform 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.25); }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%; height: 4px; cursor: pointer;
+            background: linear-gradient(90deg, #00f0ff, #9d4edd); border-radius: 999px;
+        }
+
+        /* Animated SVG Pulse Nodes */
+        @keyframes ripple {
+            0%  { transform: scale(0.8); opacity: 1; }
+            100% { transform: scale(2.6); opacity: 0; }
+        }
+        .node-pulse {
+            transform-origin: center; transform-box: fill-box;
+            animation: ripple 2.5s infinite ease-out;
+        }
+
+        /* Section divider glow line */
+        .glow-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0,240,255,0.4), rgba(157,78,221,0.4), transparent);
+            margin: 0 auto;
+            max-width: 60%;
+        }
+
+        /* Card hover lift */
+        .card-lift { transition: transform 0.25s ease, box-shadow 0.25s ease; }
+        .card-lift:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,240,255,0.1); }
+
+        /* Stat number glow */
+        .stat-glow {
+            text-shadow: 0 0 24px currentColor;
+        }
+
+        /* SVG icon inside SVG using foreignObject shim — use path-based icons */
+        .svg-node-icon { font-family: 'Font Awesome 6 Free'; font-weight: 900; }
+    </style>
+</head>
+<body class="antialiased selection:bg-cyan-500 selection:text-slate-950">
+
+    <!-- Top Navigation Bar -->
+    <nav class="sticky top-0 z-50 glass-panel border-b border-cyan-500/20 px-4 py-3">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-purple-600 flex items-center justify-center shadow-lg shadow-cyan-500/30">
+                    <i class="fa-solid fa-tower-broadcast text-slate-950 text-lg"></i>
+                </div>
+                <span class="font-display font-bold text-lg tracking-wider bg-clip-text text-transparent bg-gradient-to-r from-cyan-300 to-purple-400">
+                    NEXUS<span class="text-white">5G</span> // IoT
+                </span>
+            </div>
+            <div class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
+                <a href="#sinergia"   class="hover:text-cyan-400 transition-colors flex items-center gap-1.5"><i class="fa-solid fa-circle-nodes text-xs opacity-60"></i> Sinergia</a>
+                <a href="#comparativo" class="hover:text-cyan-400 transition-colors flex items-center gap-1.5"><i class="fa-solid fa-chart-radar text-xs opacity-60"></i> 4G vs 5G</a>
+                <a href="#ecossistema" class="hover:text-cyan-400 transition-colors flex items-center gap-1.5"><i class="fa-solid fa-map-location-dot text-xs opacity-60"></i> Aplicações</a>
+                <a href="#simulador"  class="hover:text-cyan-400 transition-colors flex items-center gap-1.5"><i class="fa-solid fa-flask text-xs opacity-60"></i> Simulador</a>
+                <a href="#evolucao"   class="hover:text-cyan-400 transition-colors flex items-center gap-1.5"><i class="fa-solid fa-timeline text-xs opacity-60"></i> Linha do Tempo</a>
+            </div>
+            <a href="#simulador" class="text-xs font-semibold uppercase tracking-wider px-5 py-2 rounded-full bg-cyan-500/10 border border-cyan-400/50 text-cyan-300 hover:bg-cyan-400 hover:text-slate-950 transition-all">
+                Testar Rede <i class="fa-solid fa-bolt ml-1"></i>
+            </a>
+        </div>
+    </nav>
+
+    <!-- ===================================================
+         1. HERO — Sinergia IoT & 5G
+    ==================================================== -->
+    <header id="sinergia" class="relative overflow-hidden pt-16 pb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-14 items-center">
+
+            <!-- Hero Text -->
+            <div class="lg:col-span-7 space-y-7">
+                <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-300 text-xs font-semibold tracking-wide uppercase">
+                    <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+                    <i class="fa-solid fa-satellite-dish mr-0.5 text-purple-400"></i>
+                    Infográfico Digital Interativo
+                </div>
+                <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight">
+                    A Revolução Hiperconectada:<br>
+                    <span class="bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-500 neon-text-cyan">
+                        IoT &amp; Tecnologia 5G
+                    </span>
+                </h1>
+                <p class="text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl">
+                    Enquanto a <strong class="text-cyan-300">Internet das Coisas (IoT)</strong> atua como os <em>sentidos digitais</em> do mundo físico — coletando dados de bilhões de sensores —, o <strong class="text-purple-400">5G</strong> funciona como o <em>sistema nervoso central</em> de ultra-velocidade e latência próxima a zero que torna a inteligência em tempo real possível.
+                </p>
+
+                <!-- Key Synergy Pillars -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                    <div class="glass-panel p-5 rounded-2xl border-l-4 border-l-cyan-400 card-lift">
+                        <div class="flex items-center gap-2 mb-2">
+                            <div class="w-7 h-7 rounded-lg bg-cyan-400/15 flex items-center justify-center">
+                                <i class="fa-solid fa-broadcast-tower text-cyan-400 text-xs"></i>
+                            </div>
+                            <div class="text-cyan-400 text-xs font-bold uppercase tracking-wider">eMBB</div>
+                        </div>
+                        <div class="font-display font-bold text-white text-sm">Banda Larga Móvel Aprimorada</div>
+                        <p class="text-xs text-slate-400 mt-1.5">Transmissão massiva de vídeo 4K/8K e dados em alta taxa.</p>
+                    </div>
+                    <div class="glass-panel p-5 rounded-2xl border-l-4 border-l-purple-500 card-lift">
+                        <div class="flex items-center gap-2 mb-2">
+                            <div class="w-7 h-7 rounded-lg bg-purple-500/15 flex items-center justify-center">
+                                <i class="fa-solid fa-stopwatch text-purple-400 text-xs"></i>
+                            </div>
+                            <div class="text-purple-400 text-xs font-bold uppercase tracking-wider">URLLC</div>
+                        </div>
+                        <div class="font-display font-bold text-white text-sm">Baixa Latência Ultra-Confiável</div>
+                        <p class="text-xs text-slate-400 mt-1.5">Respostas em &lt;1ms para cirurgias remotas e carros autônomos.</p>
+                    </div>
+                    <div class="glass-panel p-5 rounded-2xl border-l-4 border-l-pink-500 card-lift">
+                        <div class="flex items-center gap-2 mb-2">
+                            <div class="w-7 h-7 rounded-lg bg-pink-500/15 flex items-center justify-center">
+                                <i class="fa-solid fa-network-wired text-pink-400 text-xs"></i>
+                            </div>
+                            <div class="text-pink-400 text-xs font-bold uppercase tracking-wider">mMTC</div>
+                        </div>
+                        <div class="font-display font-bold text-white text-sm">Comunicação Massiva de Máquinas</div>
+                        <p class="text-xs text-slate-400 mt-1.5">Até 1 milhão de sensores conectados por km² sem congestionamento.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hero Animated SVG Network Graphic — FA icons as SVG paths -->
+            <div class="lg:col-span-5 flex justify-center">
+                <div class="relative w-full max-w-md aspect-square glass-panel rounded-3xl p-6 flex items-center justify-center animate-float">
+                    <svg viewBox="0 0 400 400" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%"   stop-color="#00f0ff" stop-opacity="0.45"/>
+                                <stop offset="60%"  stop-color="#9d4edd" stop-opacity="0.15"/>
+                                <stop offset="100%" stop-color="#060913" stop-opacity="0"/>
+                            </radialGradient>
+                            <linearGradient id="lineGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%"   stop-color="#00f0ff"/>
+                                <stop offset="100%" stop-color="#9d4edd"/>
+                            </linearGradient>
+                            <filter id="glow">
+                                <feGaussianBlur stdDeviation="2.5" result="blur"/>
+                                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                            </filter>
+                        </defs>
+
+                        <!-- Background Glow -->
+                        <circle cx="200" cy="200" r="175" fill="url(#coreGlow)"/>
+
+                        <!-- Orbit Rings -->
+                        <circle cx="200" cy="200" r="150" fill="none" stroke="rgba(0,240,255,0.18)" stroke-width="1" stroke-dasharray="6 6"/>
+                        <circle cx="200" cy="200" r="104" fill="none" stroke="rgba(157,78,221,0.28)" stroke-width="1.5"/>
+                        <circle cx="200" cy="200" r="58"  fill="none" stroke="rgba(0,240,255,0.5)"  stroke-width="1.5"/>
+
+                        <!-- Connection Lines -->
+                        <g stroke="url(#lineGrad)" stroke-width="2" opacity="0.7">
+                            <line x1="200" y1="200" x2="78"  y2="92"/>
+                            <line x1="200" y1="200" x2="322" y2="92"/>
+                            <line x1="200" y1="200" x2="338" y2="238"/>
+                            <line x1="200" y1="200" x2="200" y2="348"/>
+                            <line x1="200" y1="200" x2="62"  y2="238"/>
+                        </g>
+
+                        <!-- Central 5G Core -->
+                        <circle cx="200" cy="200" r="44" fill="#0d1326" stroke="#00f0ff" stroke-width="2.5" filter="url(#glow)"/>
+                        <text x="200" y="196" text-anchor="middle" fill="#00f0ff" font-family="Space Grotesk" font-weight="bold" font-size="22">5G</text>
+                        <text x="200" y="213" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="9" letter-spacing="2">CORE</text>
+
+                        <!-- Node 1: Cidades Inteligentes — building icon path -->
+                        <circle cx="78" cy="92" r="24" fill="#0d1326" stroke="#00f0ff" stroke-width="2.5"/>
+                        <circle cx="78" cy="92" r="24" fill="none" stroke="#00f0ff" class="node-pulse"/>
+                        <!-- City buildings: simplified SVG path -->
+                        <g transform="translate(66,80)" fill="#00f0ff">
+                            <rect x="0" y="6" width="5" height="8"/>
+                            <rect x="2" y="3" width="1" height="3"/>
+                            <rect x="6" y="2" width="6" height="12"/>
+                            <rect x="8" y="0" width="2" height="2"/>
+                            <rect x="13" y="5" width="5" height="9"/>
+                            <rect x="14" y="2" width="1.5" height="3"/>
+                        </g>
+
+                        <!-- Node 2: Indústria 4.0 — gear/cog -->
+                        <circle cx="322" cy="92" r="24" fill="#0d1326" stroke="#9d4edd" stroke-width="2.5"/>
+                        <g transform="translate(310,80)" fill="none" stroke="#9d4edd" stroke-width="1.6">
+                            <circle cx="12" cy="12" r="4"/>
+                            <path d="M12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" stroke-linecap="round"/>
+                        </g>
+
+                        <!-- Node 3: Veículos Autônomos — car -->
+                        <circle cx="338" cy="238" r="24" fill="#0d1326" stroke="#00f0ff" stroke-width="2.5"/>
+                        <g transform="translate(326,228)" fill="none" stroke="#00f0ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M2 10h20v6H2z"/>
+                            <path d="M6 10L8 5h8l2 5"/>
+                            <circle cx="6.5" cy="17" r="1.5" fill="#00f0ff"/>
+                            <circle cx="17.5" cy="17" r="1.5" fill="#00f0ff"/>
+                        </g>
+
+                        <!-- Node 4: Saúde — cross/heartbeat -->
+                        <circle cx="200" cy="348" r="24" fill="#0d1326" stroke="#ff007f" stroke-width="2.5"/>
+                        <g transform="translate(188,336)" fill="none" stroke="#ff007f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M2 12h4l2-5 4 10 2-5h4"/>
+                        </g>
+
+                        <!-- Node 5: Agronegócio — leaf/plant -->
+                        <circle cx="62" cy="238" r="24" fill="#0d1326" stroke="#9d4edd" stroke-width="2.5"/>
+                        <g transform="translate(50,226)" fill="none" stroke="#9d4edd" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s-8-4-8-12c0 0 4-2 8 0s8 0 8 0c0 8-8 12-8 12z"/>
+                            <line x1="12" y1="22" x2="12" y2="12"/>
+                        </g>
+
+                        <!-- Node labels -->
+                        <text x="78"  y="124" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="8.5">Cidades</text>
+                        <text x="322" y="124" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="8.5">Indústria</text>
+                        <text x="345" y="272" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="8.5">Veículos</text>
+                        <text x="200" y="381" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="8.5">Saúde</text>
+                        <text x="55"  y="272" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="8.5">Agro</text>
+                    </svg>
+
+                    <div class="absolute bottom-4 left-4 right-4 text-center">
+                        <span class="text-[11px] font-mono text-cyan-300/80 bg-slate-950/80 px-3 py-1 rounded-full border border-cyan-500/20">
+                            ARQUITETURA DE REDE DE BAIXA LATÊNCIA (&lt;1ms)
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="glow-divider mb-0"></div>
+
+    <!-- ===================================================
+         2. INTERACTIVE COMPARISON: 4G vs 5G
+    ==================================================== -->
+    <section id="comparativo" class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div class="text-center max-w-3xl mx-auto mb-14">
+            <span class="inline-flex items-center gap-2 text-cyan-400 font-mono text-xs uppercase tracking-widest mb-3">
+                <i class="fa-solid fa-chart-simple"></i> Salto Tecnológico
+            </span>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold mt-1">
+                4G LTE vs. 5G NR: O Salto para a IoT Massiva
+            </h2>
+            <p class="text-slate-400 mt-3 text-sm sm:text-base">
+                Alterne entre as métricas críticas ou explore o gráfico comparativo para visualizar por que o 4G não suportaria a próxima geração de dispositivos inteligentes.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+            <!-- Metric Selector & Detail Panel -->
+            <div class="lg:col-span-6 flex flex-col justify-between space-y-4">
+                <div class="grid grid-cols-2 gap-3" id="metric-buttons">
+                    <button onclick="selectMetric('latency')" data-metric="latency" class="metric-btn neon-border-active glass-panel p-4 rounded-2xl text-left transition-all cursor-pointer hover:border-cyan-400/60">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="w-8 h-8 rounded-lg bg-cyan-400/10 flex items-center justify-center">
+                                <i class="fa-solid fa-stopwatch text-cyan-400"></i>
+                            </div>
+                            <span class="text-xs font-mono px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300">50x Mais Rápido</span>
+                        </div>
+                        <div class="font-display font-bold text-white">Latência</div>
+                        <div class="text-xs text-slate-400 mt-0.5">Tempo de resposta</div>
+                    </button>
+
+                    <button onclick="selectMetric('speed')" data-metric="speed" class="metric-btn glass-panel p-4 rounded-2xl text-left transition-all cursor-pointer hover:border-cyan-400/60">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="w-8 h-8 rounded-lg bg-purple-400/10 flex items-center justify-center">
+                                <i class="fa-solid fa-gauge-high text-purple-400"></i>
+                            </div>
+                            <span class="text-xs font-mono px-2 py-0.5 rounded bg-purple-500/20 text-purple-300">20x Maior</span>
+                        </div>
+                        <div class="font-display font-bold text-white">Velocidade Pico</div>
+                        <div class="text-xs text-slate-400 mt-0.5">Taxa de transferência</div>
+                    </button>
+
+                    <button onclick="selectMetric('density')" data-metric="density" class="metric-btn glass-panel p-4 rounded-2xl text-left transition-all cursor-pointer hover:border-cyan-400/60">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="w-8 h-8 rounded-lg bg-pink-400/10 flex items-center justify-center">
+                                <i class="fa-solid fa-network-wired text-pink-400"></i>
+                            </div>
+                            <span class="text-xs font-mono px-2 py-0.5 rounded bg-pink-500/20 text-pink-300">10x Mais Densidade</span>
+                        </div>
+                        <div class="font-display font-bold text-white">Densidade IoT</div>
+                        <div class="text-xs text-slate-400 mt-0.5">Dispositivos por km²</div>
+                    </button>
+
+                    <button onclick="selectMetric('efficiency')" data-metric="efficiency" class="metric-btn glass-panel p-4 rounded-2xl text-left transition-all cursor-pointer hover:border-cyan-400/60">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="w-8 h-8 rounded-lg bg-emerald-400/10 flex items-center justify-center">
+                                <i class="fa-solid fa-battery-full text-emerald-400"></i>
+                            </div>
+                            <span class="text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Até 90% Economia</span>
+                        </div>
+                        <div class="font-display font-bold text-white">Eficiência Energética</div>
+                        <div class="text-xs text-slate-400 mt-0.5">Bateria de sensores</div>
+                    </button>
+                </div>
+
+                <!-- Dynamic Metric Comparison Card -->
+                <div id="metric-detail-card" class="glass-panel-purple p-6 rounded-2xl flex-grow flex flex-col justify-center">
+                    <div class="flex items-center justify-between mb-5 gap-3">
+                        <h3 id="metric-title" class="font-display text-xl font-bold text-white">Latência (Tempo de Resposta)</h3>
+                        <span id="metric-badge" class="text-xs font-mono uppercase px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 whitespace-nowrap">Crítico para URLLC</span>
+                    </div>
+                    <div class="space-y-5 my-2">
+                        <div>
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="text-slate-400 font-medium flex items-center gap-1.5"><i class="fa-solid fa-signal text-slate-500 text-xs"></i> Rede 4G LTE</span>
+                                <span id="val-4g" class="font-mono font-bold text-slate-300">50 ms</span>
+                            </div>
+                            <div class="w-full h-3.5 bg-slate-800/80 rounded-full overflow-hidden">
+                                <div id="bar-4g" class="h-full bg-gradient-to-r from-slate-600 to-slate-500 rounded-full transition-all duration-700" style="width: 100%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="text-cyan-300 font-semibold flex items-center gap-1.5"><i class="fa-solid fa-signal text-cyan-400 text-xs"></i> Rede 5G NR</span>
+                                <span id="val-5g" class="font-mono font-bold text-cyan-400 neon-text-cyan">1 ms</span>
+                            </div>
+                            <div class="w-full h-3.5 bg-slate-800/80 rounded-full overflow-hidden">
+                                <div id="bar-5g" class="h-full bg-gradient-to-r from-cyan-400 to-purple-500 rounded-full transition-all duration-700" style="width: 5%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <p id="metric-explanation" class="text-sm text-slate-300 mt-5 pt-4 border-t border-slate-700/60 leading-relaxed">
+                        Em 50 milissegundos (4G), um carro autônomo a 100 km/h percorre quase 1,4 metro antes de receber um comando de frenagem. Com 1 ms no 5G, essa distância cai para menos de 3 centímetros.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Chart -->
+            <div class="lg:col-span-6 glass-panel p-6 rounded-2xl flex flex-col justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="font-display font-bold text-lg text-white">Índice de Capacidade Multidimensional</h3>
+                        <p class="text-xs text-slate-400">Escala normalizada de desempenho (0 a 100)</p>
+                    </div>
+                    <div class="flex gap-1.5 bg-slate-900/90 p-1 rounded-lg border border-slate-700">
+                        <button onclick="switchChartType('radar')" id="btn-radar" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-cyan-500 text-slate-950 transition-all flex items-center gap-1.5">
+                            <i class="fa-solid fa-chart-radar text-xs"></i> Radar
+                        </button>
+                        <button onclick="switchChartType('bar')" id="btn-bar" class="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-300 hover:text-white transition-all flex items-center gap-1.5">
+                            <i class="fa-solid fa-chart-bar text-xs"></i> Barras
+                        </button>
+                    </div>
+                </div>
+                <div class="relative w-full h-80">
+                    <canvas id="comparisonChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="glow-divider mb-0 max-w-7xl mx-auto"></div>
+
+    <!-- ===================================================
+         3. INTERACTIVE ECOSYSTEM MAP
+    ==================================================== -->
+    <section id="ecossistema" class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div class="text-center max-w-3xl mx-auto mb-14">
+            <span class="inline-flex items-center gap-2 text-purple-400 font-mono text-xs uppercase tracking-widest mb-3">
+                <i class="fa-solid fa-map-location-dot"></i> Ecossistema Conectado
+            </span>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold mt-1">
+                Mapa Interativo de Aplicações Reais
+            </h2>
+            <p class="text-slate-400 mt-3 text-sm sm:text-base">
+                Clique em cada setor abaixo ou no mapa da cidade conectada para explorar casos de uso, requisitos técnicos do 5G e impacto operacional.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <!-- Interactive SVG Map -->
+            <div class="lg:col-span-7 glass-panel p-5 sm:p-6 rounded-3xl relative">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="text-xs font-mono text-cyan-400 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+                        SELECIONE UM SETOR NO MAPA
+                    </span>
+                    <span class="text-xs text-slate-400">5 Setores Estratégicos</span>
+                </div>
+
+                <div class="w-full overflow-hidden rounded-2xl bg-[#070b19] border border-slate-800 p-2">
+                    <svg viewBox="0 0 600 390" class="w-full h-auto select-none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <pattern id="gridPattern" width="30" height="30" patternUnits="userSpaceOnUse">
+                                <path d="M 30 0 L 0 0 0 30" fill="none" stroke="rgba(0, 240, 255, 0.07)" stroke-width="1"/>
+                            </pattern>
+                        </defs>
+                        <rect width="600" height="390" fill="url(#gridPattern)"/>
+
+                        <!-- Central 5G Hub -->
+                        <g transform="translate(300, 195)">
+                            <circle r="50" fill="rgba(157, 78, 221, 0.10)" stroke="#9d4edd" stroke-dasharray="4 4"/>
+                            <circle r="26" fill="#0d1326" stroke="#00f0ff" stroke-width="2.5"/>
+                            <!-- Tower icon in SVG -->
+                            <text y="4" text-anchor="middle" fill="#00f0ff" font-family="Space Grotesk" font-weight="bold" font-size="11">5G HUB</text>
+                        </g>
+
+                        <!-- Data Flow Lines -->
+                        <g stroke="#00f0ff" stroke-width="1.5" stroke-opacity="0.3" stroke-dasharray="5 5">
+                            <line x1="300" y1="195" x2="125" y2="88"/>
+                            <line x1="300" y1="195" x2="475" y2="88"/>
+                            <line x1="300" y1="195" x2="488" y2="292"/>
+                            <line x1="300" y1="195" x2="112" y2="292"/>
+                            <line x1="300" y1="195" x2="300" y2="332"/>
+                        </g>
+
+                        <!-- Hotspot 1: Cidades Inteligentes -->
+                        <g onclick="selectSector('cities')" class="sector-hotspot cursor-pointer" id="hotspot-cities">
+                            <rect x="40" y="38" width="170" height="98" rx="14" fill="#0d1326" stroke="#00f0ff" stroke-width="2.5"/>
+                            <!-- Building icon -->
+                            <g transform="translate(100, 60)" fill="#00f0ff">
+                                <rect x="-22" y="8" width="8" height="14"/>
+                                <rect x="-18" y="4" width="2" height="4"/>
+                                <rect x="-12" y="2" width="10" height="20"/>
+                                <rect x="-8" y="-2" width="3" height="4"/>
+                                <rect x="1" y="8" width="8" height="14"/>
+                                <rect x="3" y="4" width="2" height="4"/>
+                                <!-- windows -->
+                                <rect x="-10" y="8" width="2" height="2" fill="#060913"/>
+                                <rect x="-10" y="13" width="2" height="2" fill="#060913"/>
+                                <rect x="-5" y="8" width="2" height="2" fill="#060913"/>
+                                <rect x="-5" y="13" width="2" height="2" fill="#060913"/>
+                            </g>
+                            <text x="125" y="100" text-anchor="middle" fill="#ffffff" font-family="Space Grotesk" font-weight="bold" font-size="13">Cidades Inteligentes</text>
+                            <text x="125" y="118" text-anchor="middle" fill="#00f0ff" font-family="monospace" font-size="10">[mMTC + eMBB]</text>
+                        </g>
+
+                        <!-- Hotspot 2: Indústria 4.0 -->
+                        <g onclick="selectSector('industry')" class="sector-hotspot cursor-pointer" id="hotspot-industry">
+                            <rect x="390" y="38" width="170" height="98" rx="14" fill="#0d1326" stroke="#334155" stroke-width="2"/>
+                            <!-- Gear icon -->
+                            <g transform="translate(475, 72)" fill="none" stroke="#9d4edd" stroke-width="2" stroke-linecap="round">
+                                <circle cx="0" cy="0" r="6"/>
+                                <path d="M0-16v6M0 10v6M-16 0h6M10 0h6M-11.3-11.3l4.2 4.2M7.1 7.1l4.2 4.2M-11.3 11.3l4.2-4.2M7.1-7.1l4.2-4.2"/>
+                            </g>
+                            <text x="475" y="100" text-anchor="middle" fill="#ffffff" font-family="Space Grotesk" font-weight="bold" font-size="13">Indústria 4.0</text>
+                            <text x="475" y="118" text-anchor="middle" fill="#9d4edd" font-family="monospace" font-size="10">[URLLC + mMTC]</text>
+                        </g>
+
+                        <!-- Hotspot 3: Veículos Autônomos -->
+                        <g onclick="selectSector('vehicles')" class="sector-hotspot cursor-pointer" id="hotspot-vehicles">
+                            <rect x="395" y="246" width="178" height="94" rx="14" fill="#0d1326" stroke="#334155" stroke-width="2"/>
+                            <!-- Car icon -->
+                            <g transform="translate(484, 278)" fill="none" stroke="#00f0ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M-18 2h36v8H-18z"/>
+                                <path d="M-14 2l3-8h22l3 8"/>
+                                <circle cx="-10" cy="12" r="3" fill="#00f0ff"/>
+                                <circle cx="10" cy="12" r="3" fill="#00f0ff"/>
+                                <line x1="-5" y1="2" x2="-5" y2="-6"/>
+                                <line x1="5" y1="2" x2="5" y2="-6"/>
+                            </g>
+                            <text x="484" y="306" text-anchor="middle" fill="#ffffff" font-family="Space Grotesk" font-weight="bold" font-size="13">Veículos Autônomos</text>
+                            <text x="484" y="323" text-anchor="middle" fill="#00f0ff" font-family="monospace" font-size="10">[URLLC V2X]</text>
+                        </g>
+
+                        <!-- Hotspot 4: Agronegócio -->
+                        <g onclick="selectSector('agro')" class="sector-hotspot cursor-pointer" id="hotspot-agro">
+                            <rect x="30" y="246" width="178" height="94" rx="14" fill="#0d1326" stroke="#334155" stroke-width="2"/>
+                            <!-- Leaf icon -->
+                            <g transform="translate(119, 275)" fill="none" stroke="#9d4edd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M0 15s-12-5-12-15c0 0 6-3 12 0s12 0 12 0c0 10-12 15-12 15z"/>
+                                <line x1="0" y1="15" x2="0" y2="4"/>
+                                <line x1="0" y1="8" x2="-5" y2="4"/>
+                            </g>
+                            <text x="119" y="306" text-anchor="middle" fill="#ffffff" font-family="Space Grotesk" font-weight="bold" font-size="13">Agronegócio 5.0</text>
+                            <text x="119" y="323" text-anchor="middle" fill="#10b981" font-family="monospace" font-size="10">[mMTC Long-Range]</text>
+                        </g>
+
+                        <!-- Hotspot 5: Saúde Conectada -->
+                        <g onclick="selectSector('health')" class="sector-hotspot cursor-pointer" id="hotspot-health">
+                            <rect x="220" y="285" width="160" height="88" rx="14" fill="#0d1326" stroke="#334155" stroke-width="2"/>
+                            <!-- Heartbeat/pulse icon -->
+                            <g transform="translate(300, 312)" fill="none" stroke="#ff007f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M-18 0h8l3-8 6 16 3-8h8"/>
+                                <!-- small cross -->
+                                <line x1="-5" y1="-12" x2="-5" y2="-6"/>
+                                <line x1="-8" y1="-9" x2="-2" y2="-9"/>
+                            </g>
+                            <text x="300" y="338" text-anchor="middle" fill="#ffffff" font-family="Space Grotesk" font-weight="bold" font-size="13">Saúde Conectada</text>
+                            <text x="300" y="355" text-anchor="middle" fill="#ff007f" font-family="monospace" font-size="10">[URLLC + eMBB]</text>
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- Quick Sector Pills -->
+                <div class="flex flex-wrap gap-2 mt-4 justify-center">
+                    <button onclick="selectSector('cities')"   class="sector-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-400 flex items-center gap-1.5"><i class="fa-solid fa-city text-xs"></i> Cidades</button>
+                    <button onclick="selectSector('industry')" class="sector-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-cyan-400 flex items-center gap-1.5"><i class="fa-solid fa-industry text-xs"></i> Indústria 4.0</button>
+                    <button onclick="selectSector('health')"   class="sector-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-cyan-400 flex items-center gap-1.5"><i class="fa-solid fa-heart-pulse text-xs"></i> Saúde</button>
+                    <button onclick="selectSector('vehicles')" class="sector-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-cyan-400 flex items-center gap-1.5"><i class="fa-solid fa-car-side text-xs"></i> Veículos</button>
+                    <button onclick="selectSector('agro')"     class="sector-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-cyan-400 flex items-center gap-1.5"><i class="fa-solid fa-seedling text-xs"></i> Agronegócio</button>
+                </div>
+            </div>
+
+            <!-- Dynamic Sector Details Card -->
+            <div class="lg:col-span-5 glass-panel-purple p-6 sm:p-8 rounded-3xl space-y-6" id="sector-detail-panel">
+                <div class="flex items-start gap-4">
+                    <div id="sector-icon-wrap" class="sector-icon-badge bg-cyan-500/15 border border-cyan-400/40">
+                        <i id="sector-icon-fa" class="fa-solid fa-city text-cyan-400 text-2xl"></i>
+                    </div>
+                    <div>
+                        <h3 id="sector-title" class="font-display text-2xl font-bold text-white">Cidades Inteligentes</h3>
+                        <span id="sector-slice" class="text-xs font-mono text-cyan-400">Perfil 5G: mMTC + eMBB</span>
+                    </div>
+                </div>
+
+                <p id="sector-desc" class="text-slate-300 text-sm leading-relaxed">
+                    Gestão urbana orientada por dados em tempo real. Semáforos adaptativos, iluminação pública inteligente, monitoramento ambiental e segurança pública conectada operam de forma autônoma.
+                </p>
+
+                <!-- Network Requirements Badges -->
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="bg-slate-900/90 p-3 rounded-xl border border-slate-800 text-center">
+                        <div class="text-[10px] uppercase text-slate-400 flex items-center justify-center gap-1"><i class="fa-regular fa-clock text-xs"></i> Latência</div>
+                        <div id="sector-lat" class="font-mono font-bold text-cyan-400 text-sm mt-1">5–10 ms</div>
+                    </div>
+                    <div class="bg-slate-900/90 p-3 rounded-xl border border-slate-800 text-center">
+                        <div class="text-[10px] uppercase text-slate-400 flex items-center justify-center gap-1"><i class="fa-solid fa-microchip text-xs"></i> Densidade</div>
+                        <div id="sector-dens" class="font-mono font-bold text-purple-400 text-sm mt-1">1M / km²</div>
+                    </div>
+                    <div class="bg-slate-900/90 p-3 rounded-xl border border-slate-800 text-center">
+                        <div class="text-[10px] uppercase text-slate-400 flex items-center justify-center gap-1"><i class="fa-solid fa-shield-halved text-xs"></i> Uptime</div>
+                        <div id="sector-rel" class="font-mono font-bold text-emerald-400 text-sm mt-1">99.99%</div>
+                    </div>
+                </div>
+
+                <!-- Use Cases List -->
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-list-check text-cyan-500"></i> Casos de Uso Principais
+                    </h4>
+                    <ul id="sector-cases" class="space-y-2.5 text-sm text-slate-200">
+                        <li class="flex items-start gap-2.5">
+                            <i class="fa-solid fa-circle-check text-cyan-400 mt-1 flex-shrink-0"></i>
+                            <span><strong>Redes Elétricas Inteligentes (Smart Grids):</strong> Balanceamento automático de carga e detecção de falhas.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <i class="fa-solid fa-circle-check text-cyan-400 mt-1 flex-shrink-0"></i>
+                            <span><strong>Gestão de Resíduos e Água:</strong> Sensores ultrassônicos em bueiros e lixeiras otimizando rotas.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <i class="fa-solid fa-circle-check text-cyan-400 mt-1 flex-shrink-0"></i>
+                            <span><strong>Tráfego Fluido:</strong> Redução de até 25% no tempo de deslocamento com semáforos sincronizados.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Impact Highlight -->
+                <div class="p-4 rounded-xl bg-gradient-to-r from-cyan-500/10 to-purple-500/10 border border-cyan-500/20 flex items-start gap-3">
+                    <i class="fa-solid fa-bolt-lightning text-cyan-400 text-lg mt-0.5 flex-shrink-0"></i>
+                    <div>
+                        <div class="text-xs font-bold text-cyan-300 uppercase mb-1">Impacto Mensurável</div>
+                        <p id="sector-benefit" class="text-xs sm:text-sm text-slate-200">
+                            Economia de até 30% no consumo energético urbano e redução significativa na emissão de CO₂.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="glow-divider mb-0 max-w-7xl mx-auto"></div>
+
+    <!-- ===================================================
+         4. REAL-TIME NETWORK IMPACT SIMULATOR
+    ==================================================== -->
+    <section id="simulador" class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div class="glass-panel rounded-3xl p-6 sm:p-10 border border-cyan-500/25 relative overflow-hidden">
+            <!-- Background Decoration -->
+            <div class="absolute top-0 right-0 w-72 h-72 bg-purple-500/5 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute bottom-0 left-0 w-56 h-56 bg-cyan-500/5 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="max-w-3xl mb-10 relative">
+                <span class="inline-flex items-center gap-2 text-cyan-400 font-mono text-xs uppercase tracking-widest mb-2">
+                    <i class="fa-solid fa-flask-vial"></i> Laboratório Virtual
+                </span>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold mt-1">
+                    Simulador de Carga e Desempenho 5G vs 4G
+                </h2>
+                <p class="text-slate-400 text-sm sm:text-base mt-2">
+                    Ajuste o volume de dispositivos IoT conectados simultaneamente e escolha a carga de trabalho para observar como o 5G mantém a estabilidade enquanto redes legadas colapsam.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative">
+                <!-- Controls -->
+                <div class="lg:col-span-5 space-y-6 bg-slate-950/60 p-6 rounded-2xl border border-slate-800">
+                    <!-- Device Count Slider -->
+                    <div>
+                        <div class="flex justify-between items-center mb-3">
+                            <label for="device-slider" class="text-sm font-semibold text-slate-200 flex items-center gap-2">
+                                <i class="fa-solid fa-microchip text-cyan-400"></i>
+                                Dispositivos / km²
+                            </label>
+                            <span id="device-count-display" class="font-mono text-xl font-bold text-cyan-400 stat-glow">250.000</span>
+                        </div>
+                        <input type="range" id="device-slider" min="10000" max="1000000" step="10000" value="250000" class="w-full">
+                        <div class="flex justify-between text-[11px] font-mono text-slate-500 mt-1.5">
+                            <span>10 mil</span>
+                            <span>500 mil</span>
+                            <span>1 Milhão</span>
+                        </div>
+                    </div>
+
+                    <!-- Workload Selector -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-200 mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-layer-group text-purple-400"></i>
+                            Perfil de Tráfego / Aplicação
+                        </label>
+                        <div class="grid grid-cols-1 gap-2.5">
+                            <button onclick="setWorkload('sensors')" id="wl-sensors" class="wl-btn p-3.5 rounded-xl border border-cyan-400 bg-cyan-500/15 text-left transition-all flex items-center justify-between">
+                                <div>
+                                    <div class="text-sm font-bold text-white">Telemetria &amp; Sensores (mMTC)</div>
+                                    <div class="text-xs text-slate-400 mt-0.5">Pacotes pequenos, alta densidade</div>
+                                </div>
+                                <div class="w-8 h-8 rounded-lg bg-cyan-400/10 flex items-center justify-center flex-shrink-0">
+                                    <i class="fa-solid fa-microchip text-cyan-400"></i>
+                                </div>
+                            </button>
+
+                            <button onclick="setWorkload('autonomous')" id="wl-autonomous" class="wl-btn p-3.5 rounded-xl border border-slate-700 bg-slate-900/60 text-left transition-all flex items-center justify-between hover:border-purple-400">
+                                <div>
+                                    <div class="text-sm font-bold text-white">Robótica &amp; Veículos V2X (URLLC)</div>
+                                    <div class="text-xs text-slate-400 mt-0.5">Tempo real crítico, zero perda de pacotes</div>
+                                </div>
+                                <div class="w-8 h-8 rounded-lg bg-purple-400/10 flex items-center justify-center flex-shrink-0">
+                                    <i class="fa-solid fa-robot text-purple-400"></i>
+                                </div>
+                            </button>
+
+                            <button onclick="setWorkload('video')" id="wl-video" class="wl-btn p-3.5 rounded-xl border border-slate-700 bg-slate-900/60 text-left transition-all flex items-center justify-between hover:border-pink-400">
+                                <div>
+                                    <div class="text-sm font-bold text-white">Câmeras IA 4K &amp; Gêmeos Digitais (eMBB)</div>
+                                    <div class="text-xs text-slate-400 mt-0.5">Fluxo contínuo de alta largura de banda</div>
+                                </div>
+                                <div class="w-8 h-8 rounded-lg bg-pink-400/10 flex items-center justify-center flex-shrink-0">
+                                    <i class="fa-solid fa-video text-pink-400"></i>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Telemetry Readout -->
+                <div class="lg:col-span-7 space-y-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- 5G Card -->
+                        <div class="p-5 rounded-2xl bg-gradient-to-b from-cyan-950/40 to-slate-900/90 border border-cyan-400/50">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex items-center gap-2">
+                                    <i class="fa-solid fa-signal text-cyan-400"></i>
+                                    <span class="font-display font-bold text-cyan-300">REDE 5G SA</span>
+                                </div>
+                                <span id="status-5g-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">ÓTIMO</span>
+                            </div>
+                            <div class="space-y-3">
+                                <div>
+                                    <div class="text-xs text-slate-400 flex items-center gap-1.5"><i class="fa-regular fa-clock text-xs opacity-70"></i> Latência Efetiva</div>
+                                    <div id="sim-5g-lat" class="font-mono text-2xl font-bold text-white stat-glow">1.4 ms</div>
+                                </div>
+                                <div>
+                                    <div class="text-xs text-slate-400 flex items-center gap-1.5"><i class="fa-solid fa-gauge-high text-xs opacity-70"></i> Vazão da Célula</div>
+                                    <div id="sim-5g-throughput" class="font-mono text-xl font-bold text-cyan-400">14.2 Gbps</div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs mb-1.5">
+                                        <span class="text-slate-400">Carga da Célula</span>
+                                        <span id="sim-5g-load-txt" class="text-cyan-300 font-mono">25%</span>
+                                    </div>
+                                    <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                                        <div id="sim-5g-load-bar" class="h-full bg-gradient-to-r from-cyan-400 to-blue-500 transition-all duration-300" style="width: 25%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 4G Card -->
+                        <div class="p-5 rounded-2xl bg-slate-900/80 border border-slate-700">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex items-center gap-2">
+                                    <i class="fa-solid fa-signal text-slate-400"></i>
+                                    <span class="font-display font-bold text-slate-300">REDE 4G LEGADA</span>
+                                </div>
+                                <span id="status-4g-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">SATURADO</span>
+                            </div>
+                            <div class="space-y-3">
+                                <div>
+                                    <div class="text-xs text-slate-400 flex items-center gap-1.5"><i class="fa-regular fa-clock text-xs opacity-70"></i> Latência Efetiva</div>
+                                    <div id="sim-4g-lat" class="font-mono text-2xl font-bold text-rose-400">185 ms</div>
+                                </div>
+                                <div>
+                                    <div class="text-xs text-slate-400 flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation text-xs opacity-70"></i> Perda de Pacotes</div>
+                                    <div id="sim-4g-loss" class="font-mono text-xl font-bold text-amber-400">18.5%</div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs mb-1.5">
+                                        <span class="text-slate-400">Congestionamento</span>
+                                        <span id="sim-4g-load-txt" class="text-rose-400 font-mono">100% (Limite)</span>
+                                    </div>
+                                    <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                                        <div id="sim-4g-load-bar" class="h-full bg-rose-500 transition-all duration-300" style="width: 100%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Live Waveform Canvas -->
+                    <div class="bg-slate-950/80 p-4 rounded-2xl border border-slate-800">
+                        <div class="flex items-center justify-between text-xs text-slate-400 mb-3">
+                            <span class="flex items-center gap-1.5">
+                                <i class="fa-solid fa-wave-square text-cyan-400"></i>
+                                Monitor de Fluxo de Pacotes em Tempo Real (Network Slicing)
+                            </span>
+                            <span id="sim-diagnosis" class="text-cyan-300 font-mono">Fatiamento de rede ativo e estável</span>
+                        </div>
+                        <canvas id="pulseCanvas" class="w-full h-24 rounded-lg"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="glow-divider mb-0 max-w-7xl mx-auto"></div>
+
+    <!-- ===================================================
+         5. TIMELINE: 1G to 6G
+    ==================================================== -->
+    <section id="evolucao" class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div class="text-center max-w-3xl mx-auto mb-14">
+            <span class="inline-flex items-center gap-2 text-cyan-400 font-mono text-xs uppercase tracking-widest mb-3">
+                <i class="fa-solid fa-timeline"></i> Linha do Tempo
+            </span>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold mt-1">
+                De 1G ao 6G: A Explosão dos Dispositivos Conectados
+            </h2>
+            <p class="text-slate-400 mt-3 text-sm sm:text-base">
+                Acompanhe a evolução das gerações sem fio e o crescimento exponencial do ecossistema global de IoT.
+            </p>
+        </div>
+
+        <!-- Timeline Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4 mb-10">
+            <div class="glass-panel p-5 rounded-2xl border-t-4 border-t-slate-600 card-lift">
+                <div class="flex items-center gap-2 mb-2">
+                    <div class="w-7 h-7 rounded-lg bg-slate-600/20 flex items-center justify-center">
+                        <i class="fa-solid fa-phone text-slate-400 text-xs"></i>
+                    </div>
+                    <span class="text-xs font-mono text-slate-400">1980s</span>
+                </div>
+                <h3 class="font-display text-2xl font-bold text-white">1G</h3>
+                <div class="text-xs font-semibold text-slate-300 mt-1">Voz Analógica</div>
+                <p class="text-xs text-slate-400 mt-3 leading-relaxed">Primeiros telefones móveis. Sem suporte a dados ou conexão de dispositivos.</p>
+                <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] font-mono text-slate-400 flex items-center gap-1.5">
+                    <i class="fa-solid fa-microchip text-xs opacity-50"></i> IoT: 0 dispositivos
+                </div>
+            </div>
+
+            <div class="glass-panel p-5 rounded-2xl border-t-4 border-t-slate-500 card-lift">
+                <div class="flex items-center gap-2 mb-2">
+                    <div class="w-7 h-7 rounded-lg bg-slate-500/20 flex items-center justify-center">
+                        <i class="fa-solid fa-message-sms text-slate-300 text-xs"></i>
+                    </div>
+                    <span class="text-xs font-mono text-slate-400">1990s</span>
+                </div>
+                <h3 class="font-display text-2xl font-bold text-white">2G</h3>
+                <div class="text-xs font-semibold text-slate-300 mt-1">Voz Digital &amp; SMS</div>
+                <p class="text-xs text-slate-400 mt-3 leading-relaxed">Surgimento do M2M primitivo via SMS e GPRS para telemetria básica.</p>
+                <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] font-mono text-slate-400 flex items-center gap-1.5">
+                    <i class="fa-solid fa-microchip text-xs opacity-50"></i> IoT: ~10 Milhões
+                </div>
+            </div>
+
+            <div class="glass-panel p-5 rounded-2xl border-t-4 border-t-blue-500 card-lift">
+                <div class="flex items-center gap-2 mb-2">
+                    <div class="w-7 h-7 rounded-lg bg-blue-500/20 flex items-center justify-center">
+                        <i class="fa-solid fa-globe text-blue-400 text-xs"></i>
+                    </div>
+                    <span class="text-xs font-mono text-blue-400">2000s</span>
+                </div>
+                <h3 class="font-display text-2xl font-bold text-white">3G</h3>
+                <div class="text-xs font-semibold text-blue-300 mt-1">Dados Móveis</div>
+                <p class="text-xs text-slate-400 mt-3 leading-relaxed">Acesso à internet móvel e primeiros rastreadores veiculares e terminais POS conectados.</p>
+                <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] font-mono text-blue-300 flex items-center gap-1.5">
+                    <i class="fa-solid fa-microchip text-xs opacity-70"></i> IoT: ~500 Milhões
+                </div>
+            </div>
+
+            <div class="glass-panel p-5 rounded-2xl border-t-4 border-t-purple-500 card-lift">
+                <div class="flex items-center gap-2 mb-2">
+                    <div class="w-7 h-7 rounded-lg bg-purple-500/20 flex items-center justify-center">
+                        <i class="fa-solid fa-mobile-screen text-purple-400 text-xs"></i>
+                    </div>
+                    <span class="text-xs font-mono text-purple-400">2010s</span>
+                </div>
+                <h3 class="font-display text-2xl font-bold text-white">4G LTE</h3>
+                <div class="text-xs font-semibold text-purple-300 mt-1">Era dos Smartphones</div>
+                <p class="text-xs text-slate-400 mt-3 leading-relaxed">Streaming HD, aplicativos e protocolos NB-IoT / LTE-M para sensores urbanos.</p>
+                <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] font-mono text-purple-300 flex items-center gap-1.5">
+                    <i class="fa-solid fa-microchip text-xs opacity-70"></i> IoT: ~10 Bilhões
+                </div>
+            </div>
+
+            <div class="glass-panel p-5 rounded-2xl border-t-4 border-t-cyan-400 shadow-lg shadow-cyan-500/15 card-lift ring-1 ring-cyan-400/20">
+                <div class="flex items-center gap-2 mb-2">
+                    <div class="w-7 h-7 rounded-lg bg-cyan-400/20 flex items-center justify-center">
+                        <i class="fa-solid fa-tower-broadcast text-cyan-400 text-xs"></i>
+                    </div>
+                    <span class="text-xs font-mono text-cyan-400">2020s — Atual</span>
+                </div>
+                <h3 class="font-display text-2xl font-bold text-cyan-300">5G NR</h3>
+                <div class="text-xs font-semibold text-white mt-1">Hiperconectividade</div>
+                <p class="text-xs text-slate-300 mt-3 leading-relaxed">Latência &lt;1ms, Network Slicing, fábricas autônomas, cirurgias remotas e cidades inteligentes.</p>
+                <div class="mt-4 pt-3 border-t border-cyan-500/30 text-[11px] font-mono text-cyan-300 flex items-center gap-1.5">
+                    <i class="fa-solid fa-microchip text-xs"></i> IoT: +29 Bilhões
+                </div>
+            </div>
+
+            <div class="glass-panel p-5 rounded-2xl border-t-4 border-t-pink-500 card-lift">
+                <div class="flex items-center gap-2 mb-2">
+                    <div class="w-7 h-7 rounded-lg bg-pink-500/20 flex items-center justify-center">
+                        <i class="fa-solid fa-atom text-pink-400 text-xs"></i>
+                    </div>
+                    <span class="text-xs font-mono text-pink-400">2030+ — Futuro</span>
+                </div>
+                <h3 class="font-display text-2xl font-bold text-pink-400">6G</h3>
+                <div class="text-xs font-semibold text-white mt-1">IA Nativa &amp; Holografia</div>
+                <p class="text-xs text-slate-400 mt-3 leading-relaxed">Ondas Terahertz, latência de microssegundos, gêmeos digitais planetários e redes autônomas com IA.</p>
+                <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] font-mono text-pink-300 flex items-center gap-1.5">
+                    <i class="fa-solid fa-microchip text-xs opacity-70"></i> IoT: +100 Bilhões
+                </div>
+            </div>
+        </div>
+
+        <!-- Exponential Growth Chart -->
+        <div class="glass-panel p-6 rounded-3xl">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+                <div>
+                    <h3 class="font-display text-lg font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-chart-line text-cyan-400"></i>
+                        Crescimento Global de Conexões IoT (Bilhões de Dispositivos)
+                    </h3>
+                    <p class="text-xs text-slate-400 mt-1">Projeção impulsionada pela massificação de redes 5G Standalone e sensores de baixo custo</p>
+                </div>
+                <span class="text-xs font-mono px-3 py-1.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 flex items-center gap-1.5">
+                    <i class="fa-solid fa-arrow-trend-up text-xs"></i> CAGR +18% ao ano
+                </span>
+            </div>
+            <div class="w-full h-72">
+                <canvas id="growthChart"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/80 py-10 px-4 text-center text-slate-500 text-xs">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-400 to-purple-600 flex items-center justify-center">
+                    <i class="fa-solid fa-tower-broadcast text-slate-950 text-sm"></i>
+                </div>
+                <span class="font-display font-semibold text-slate-300">NEXUS 5G // Infográfico Interativo IoT</span>
+            </div>
+            <div class="flex items-center gap-4 text-slate-500">
+                <span class="flex items-center gap-1.5"><i class="fa-brands fa-html5 text-orange-500"></i> HTML5</span>
+                <span class="flex items-center gap-1.5"><i class="fa-solid fa-wind text-cyan-500"></i> Tailwind CSS</span>
+                <span class="flex items-center gap-1.5"><i class="fa-solid fa-chart-pie text-purple-400"></i> Chart.js</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================
+         INTERACTIVE LOGIC
+    ==================================================== -->
+    <script>
+        // ============================================
+        // 1. 4G vs 5G METRIC COMPARISON
+        // ============================================
+        const metricsData = {
+            latency: {
+                title: 'Latência (Tempo de Resposta)',
+                badge: 'Crítico para URLLC',
+                val4g: '50 ms', val5g: '1 ms',
+                bar4g: 100, bar5g: 4,
+                explanation: 'Em 50 milissegundos (4G), um carro autônomo a 100 km/h percorre quase 1,4 metro antes de iniciar a frenagem. Com 1 ms no 5G, essa distância cai para menos de 3 centímetros, viabilizando missões críticas.'
+            },
+            speed: {
+                title: 'Velocidade de Pico (Throughput)',
+                badge: 'Crítico para eMBB',
+                val4g: '1 Gbps', val5g: '20 Gbps',
+                bar4g: 5, bar5g: 100,
+                explanation: 'O 5G entrega taxas até 20 vezes superiores ao 4G, permitindo que câmeras de inspeção industrial 8K, sensores LiDAR e gêmeos digitais enviem terabytes de dados para processamento em nuvem instantaneamente.'
+            },
+            density: {
+                title: 'Densidade de Conexões por km²',
+                badge: 'Crítico para mMTC',
+                val4g: '100.000 disp./km²', val5g: '1.000.000 disp./km²',
+                bar4g: 10, bar5g: 100,
+                explanation: 'Estádios, polos industriais e metrópoles sofrem gargalos no 4G. O 5G suporta até 1 milhão de dispositivos simultâneos por quilômetro quadrado usando alocação inteligente de espectro.'
+            },
+            efficiency: {
+                title: 'Eficiência Energética da Rede',
+                badge: 'Sustentabilidade IoT',
+                val4g: '1x (Referência)', val5g: '10x Mais Eficiente',
+                bar4g: 15, bar5g: 100,
+                explanation: 'Modos avançados de hibernação e transmissão direcionada (Beamforming) reduzem o consumo energético em até 90%, permitindo que sensores remotos operem por até 10 anos com uma única bateria.'
+            }
+        };
+
+        function selectMetric(key) {
+            const data = metricsData[key];
+            if (!data) return;
+            document.querySelectorAll('.metric-btn').forEach(btn => {
+                btn.classList.toggle('neon-border-active', btn.dataset.metric === key);
+            });
+            document.getElementById('metric-title').textContent = data.title;
+            document.getElementById('metric-badge').textContent = data.badge;
+            document.getElementById('val-4g').textContent = data.val4g;
+            document.getElementById('val-5g').textContent = data.val5g;
+            document.getElementById('bar-4g').style.width = data.bar4g + '%';
+            document.getElementById('bar-5g').style.width = data.bar5g + '%';
+            document.getElementById('metric-explanation').textContent = data.explanation;
+        }
+
+        // Chart.js — Radar / Bar toggle
+        let comparisonChartInstance = null;
+        const chartLabels = ['Velocidade Pico', 'Baixa Latência', 'Densidade IoT', 'Eficiência Energética', 'Mobilidade (500km/h)', 'Confiabilidade'];
+        const data4GChart = [15, 20, 10, 25, 45, 50];
+        const data5GChart = [98, 99, 100, 92, 95, 99];
+
+        function initComparisonChart(type = 'radar') {
+            const ctx = document.getElementById('comparisonChart').getContext('2d');
+            if (comparisonChartInstance) comparisonChartInstance.destroy();
+            const isRadar = type === 'radar';
+            comparisonChartInstance = new Chart(ctx, {
+                type,
+                data: {
+                    labels: chartLabels,
+                    datasets: [
+                        {
+                            label: '5G NR',
+                            data: data5GChart,
+                            backgroundColor: isRadar ? 'rgba(0,240,255,0.22)' : 'rgba(0,240,255,0.80)',
+                            borderColor: '#00f0ff', borderWidth: 2,
+                            pointBackgroundColor: '#00f0ff', borderRadius: isRadar ? 0 : 7
+                        },
+                        {
+                            label: '4G LTE',
+                            data: data4GChart,
+                            backgroundColor: isRadar ? 'rgba(157,78,221,0.22)' : 'rgba(157,78,221,0.65)',
+                            borderColor: '#9d4edd', borderWidth: 2,
+                            pointBackgroundColor: '#9d4edd', borderRadius: isRadar ? 0 : 7
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: '#e2e8f0', font: { family: 'Inter', size: 12 } } }
+                    },
+                    scales: isRadar ? {
+                        r: {
+                            angleLines: { color: 'rgba(148,163,184,0.15)' },
+                            grid: { color: 'rgba(148,163,184,0.15)' },
+                            pointLabels: { color: '#cbd5e1', font: { size: 11 } },
+                            ticks: { display: false, max: 100, min: 0 }
+                        }
+                    } : {
+                        x: { ticks: { color: '#cbd5e1', font: { size: 10 } }, grid: { display: false } },
+                        y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.12)' }, max: 100 }
+                    }
+                }
+            });
+        }
+
+        function switchChartType(type) {
+            const r = document.getElementById('btn-radar');
+            const b = document.getElementById('btn-bar');
+            const activeClass  = 'px-3 py-1.5 text-xs font-semibold rounded-md bg-cyan-500 text-slate-950 transition-all flex items-center gap-1.5';
+            const inactiveClass = 'px-3 py-1.5 text-xs font-semibold rounded-md text-slate-300 hover:text-white transition-all flex items-center gap-1.5';
+            if (type === 'radar') { r.className = activeClass; b.className = inactiveClass; }
+            else                  { b.className = activeClass; r.className = inactiveClass; }
+            initComparisonChart(type);
+        }
+
+        // ============================================
+        // 2. ECOSYSTEM MAP
+        // ============================================
+        const sectorsData = {
+            cities: {
+                faIcon: 'fa-solid fa-city', iconColor: 'text-cyan-400', iconBg: 'bg-cyan-500/15 border-cyan-400/40',
+                title: 'Cidades Inteligentes', slice: 'Perfil 5G: mMTC + eMBB',
+                desc: 'Gestão urbana orientada por dados em tempo real. Semáforos adaptativos, iluminação pública inteligente, monitoramento ambiental e segurança pública conectada operam de forma autônoma.',
+                lat: '5–10 ms', dens: '1M / km²', rel: '99.99%',
+                cases: [
+                    '<strong>Redes Elétricas Inteligentes (Smart Grids):</strong> Balanceamento automático de carga e detecção de falhas.',
+                    '<strong>Gestão de Resíduos e Água:</strong> Sensores ultrassônicos em bueiros e lixeiras otimizando rotas.',
+                    '<strong>Tráfego Fluido:</strong> Redução de até 25% no tempo de deslocamento com semáforos sincronizados.'
+                ],
+                benefit: 'Economia de até 30% no consumo energético urbano e redução significativa na emissão de CO₂.'
+            },
+            industry: {
+                faIcon: 'fa-solid fa-industry', iconColor: 'text-purple-400', iconBg: 'bg-purple-500/15 border-purple-400/40',
+                title: 'Indústria 4.0', slice: 'Perfil 5G: URLLC + Redes Privativas',
+                desc: 'Fábricas sem fios altamente flexíveis onde braços robóticos, AGVs e sensores de manutenção preditiva se comunicam com precisão determinística.',
+                lat: '< 1 ms', dens: '500k / km²', rel: '99.9999%',
+                cases: [
+                    '<strong>Gêmeos Digitais (Digital Twins):</strong> Simulação sincronizada de toda a linha de produção em tempo real.',
+                    '<strong>Manutenção Preditiva com IA:</strong> Análise acústica e térmica detecta desgaste antes da quebra.',
+                    '<strong>Controle Robótico em Nuvem:</strong> Robôs colaborativos mais leves e baratos sem processamento local pesado.'
+                ],
+                benefit: 'Aumento de até 25% na produtividade fabril e queda de 40% em paradas não planejadas.'
+            },
+            health: {
+                faIcon: 'fa-solid fa-heart-pulse', iconColor: 'text-pink-400', iconBg: 'bg-pink-500/15 border-pink-400/40',
+                title: 'Saúde Conectada', slice: 'Perfil 5G: URLLC + eMBB',
+                desc: 'Democratização da medicina especializada por meio de telecirurgias robóticas remotas, ambulâncias conectadas com triagem pré-hospitalar e monitoramento contínuo de pacientes.',
+                lat: '1–2 ms', dens: '200k / km²', rel: '99.9999%',
+                cases: [
+                    '<strong>Cirurgia Robótica Remota:</strong> Resposta háptica instantânea sem atraso perceptível para o cirurgião.',
+                    '<strong>Ambulâncias Inteligentes 5G:</strong> Transmissão de ultrassom e sinais vitais em 4K durante o trajeto.',
+                    '<strong>IoMT (Internet das Coisas Médicas):</strong> Wearables hospitalares alertam equipes sobre arritmias em segundos.'
+                ],
+                benefit: 'Atendimento crítico imediato em regiões remotas e redução de reinternações hospitalares.'
+            },
+            vehicles: {
+                faIcon: 'fa-solid fa-car-side', iconColor: 'text-cyan-400', iconBg: 'bg-cyan-500/15 border-cyan-400/40',
+                title: 'Veículos Autônomos (V2X)', slice: 'Perfil 5G: URLLC Veicular',
+                desc: 'Comunicação Vehicle-to-Everything (V2X): carros dialogam entre si (V2V), com semáforos (V2I) e pedestres, criando visão cooperativa além do alcance das câmeras embarcadas.',
+                lat: '< 1 ms', dens: '300k / km²', rel: '99.999%',
+                cases: [
+                    '<strong>Frenagem Cooperativa de Emergência:</strong> Alerta instantâneo em cadeia quando um veículo à frente freia bruscamente.',
+                    '<strong>Comboios Autônomos (Platooning):</strong> Caminhões trafegam próximos com aerodinâmica otimizada.',
+                    '<strong>Mapas HD Dinâmicos:</strong> Atualização em tempo real de obras, buracos e condições climáticas na pista.'
+                ],
+                benefit: 'Potencial de reduzir em até 90% os acidentes causados por falha humana e otimizar o transporte logístico.'
+            },
+            agro: {
+                faIcon: 'fa-solid fa-seedling', iconColor: 'text-emerald-400', iconBg: 'bg-emerald-500/15 border-emerald-400/40',
+                title: 'Agronegócio 5.0', slice: 'Perfil 5G: mMTC de Longo Alcance',
+                desc: 'Agricultura de precisão em larga escala combinando cobertura 5G de longo alcance (700 MHz), drones autônomos, tratores sem motorista e sensores de umidade e nutrientes no solo.',
+                lat: '10–20 ms', dens: '100k / km²', rel: '99.9%',
+                cases: [
+                    '<strong>Pulverização Seletiva com Drones:</strong> Visão computacional aplica defensivos apenas onde há pragas.',
+                    '<strong>Irrigação Inteligente:</strong> Pivôs acionados automaticamente com base na umidade exata de cada talhão.',
+                    '<strong>Pecuária Conectada:</strong> Brincos IoT monitoram temperatura, localização e saúde do rebanho 24/7.'
+                ],
+                benefit: 'Redução de até 50% no uso de água e defensivos agrícolas, elevando a produtividade por hectare.'
+            }
+        };
+
+        function selectSector(key) {
+            const data = sectorsData[key];
+            if (!data) return;
+
+            // Update SVG hotspots
+            document.querySelectorAll('.sector-hotspot rect').forEach(r => {
+                r.setAttribute('stroke', '#334155'); r.setAttribute('stroke-width', '2');
+            });
+            const activeRect = document.querySelector(`#hotspot-${key} rect`);
+            if (activeRect) { activeRect.setAttribute('stroke', '#00f0ff'); activeRect.setAttribute('stroke-width', '3'); }
+
+            // Update pills
+            const keys = ['cities', 'industry', 'health', 'vehicles', 'agro'];
+            const pillIcons = ['fa-city', 'fa-industry', 'fa-heart-pulse', 'fa-car-side', 'fa-seedling'];
+            const labels = ['Cidades', 'Indústria 4.0', 'Saúde', 'Veículos', 'Agronegócio'];
+            document.querySelectorAll('.sector-pill').forEach((pill, idx) => {
+                if (keys[idx] === key) {
+                    pill.className = 'sector-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-400 flex items-center gap-1.5';
+                } else {
+                    pill.className = 'sector-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-cyan-400 flex items-center gap-1.5';
+                }
+            });
+
+            // Update icon
+            const wrap = document.getElementById('sector-icon-wrap');
+            wrap.className = `sector-icon-badge ${data.iconBg}`;
+            const ico = document.getElementById('sector-icon-fa');
+            ico.className = `${data.faIcon} ${data.iconColor} text-2xl`;
+
+            document.getElementById('sector-title').textContent = data.title;
+            document.getElementById('sector-slice').textContent = data.slice;
+            document.getElementById('sector-desc').textContent = data.desc;
+            document.getElementById('sector-lat').textContent = data.lat;
+            document.getElementById('sector-dens').textContent = data.dens;
+            document.getElementById('sector-rel').textContent = data.rel;
+            document.getElementById('sector-benefit').textContent = data.benefit;
+
+            document.getElementById('sector-cases').innerHTML = data.cases.map(item => `
+                <li class="flex items-start gap-2.5">
+                    <i class="fa-solid fa-circle-check text-cyan-400 mt-1 flex-shrink-0"></i>
+                    <span>${item}</span>
+                </li>`).join('');
+        }
+
+        // ============================================
+        // 3. NETWORK SIMULATOR
+        // ============================================
+        let currentWorkload = 'sensors';
+        let deviceCount = 250000;
+
+        const workloadConfig = {
+            sensors:    { multiplier: 1.0, baseLat5G: 1.2, baseThroughput: 4.5,  label: 'Fatiamento mMTC: alta densidade com baixo consumo' },
+            autonomous: { multiplier: 1.8, baseLat5G: 0.8, baseThroughput: 8.2,  label: 'Fatiamento URLLC: prioridade máxima e latência sub-milissegundo' },
+            video:      { multiplier: 2.5, baseLat5G: 2.1, baseThroughput: 16.5, label: 'Fatiamento eMBB: canais mmWave dedicados para alto fluxo de vídeo' }
+        };
+
+        function setWorkload(wl) {
+            currentWorkload = wl;
+            ['sensors', 'autonomous', 'video'].forEach(k => {
+                const btn = document.getElementById(`wl-${k}`);
+                if (k === wl) {
+                    btn.className = 'wl-btn p-3.5 rounded-xl border border-cyan-400 bg-cyan-500/15 text-left transition-all flex items-center justify-between';
+                } else {
+                    btn.className = 'wl-btn p-3.5 rounded-xl border border-slate-700 bg-slate-900/60 text-left transition-all flex items-center justify-between hover:border-purple-400';
+                }
+            });
+            updateSimulator();
+        }
+
+        function updateSimulator() {
+            const cfg = workloadConfig[currentWorkload];
+            const ratio = deviceCount / 1000000;
+
+            document.getElementById('device-count-display').textContent = deviceCount.toLocaleString('pt-BR');
+
+            const load5G = Math.min(96, Math.round((ratio * 65 * cfg.multiplier) + 8));
+            const lat5G  = (cfg.baseLat5G + (ratio * 1.9 * cfg.multiplier)).toFixed(1);
+            const tput5G = (cfg.baseThroughput * (0.4 + ratio * 1.1)).toFixed(1);
+
+            document.getElementById('sim-5g-lat').textContent = `${lat5G} ms`;
+            document.getElementById('sim-5g-throughput').textContent = `${tput5G} Gbps`;
+            document.getElementById('sim-5g-load-txt').textContent = `${load5G}%`;
+            document.getElementById('sim-5g-load-bar').style.width = `${load5G}%`;
+
+            const badge5G = document.getElementById('status-5g-badge');
+            if (load5G < 75) {
+                badge5G.textContent = 'ÓTIMO';
+                badge5G.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+            } else {
+                badge5G.textContent = 'ALTA CARGA (ESTÁVEL)';
+                badge5G.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40';
+            }
+
+            const load4G = Math.min(100, Math.round((deviceCount / 100000) * 100 * cfg.multiplier));
+            const lat4G  = Math.min(999, Math.round(45 + Math.pow(deviceCount / 35000, 1.55) * cfg.multiplier));
+            const loss4G = deviceCount <= 80000
+                ? (ratio * 5).toFixed(1)
+                : Math.min(89.5, ((deviceCount - 80000) / 11000 * cfg.multiplier)).toFixed(1);
+
+            document.getElementById('sim-4g-lat').textContent = `${lat4G} ms`;
+            document.getElementById('sim-4g-loss').textContent = `${loss4G}%`;
+            document.getElementById('sim-4g-load-txt').textContent = load4G >= 100 ? '100% (Colapso)' : `${load4G}%`;
+            document.getElementById('sim-4g-load-bar').style.width = `${load4G}%`;
+
+            const badge4G = document.getElementById('status-4g-badge');
+            if (load4G < 70) {
+                badge4G.textContent = 'OPERACIONAL';
+                badge4G.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+            } else if (load4G < 100) {
+                badge4G.textContent = 'DEGRADADO';
+                badge4G.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40';
+            } else {
+                badge4G.textContent = 'CONGESTIONADO';
+                badge4G.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40';
+            }
+
+            document.getElementById('sim-diagnosis').textContent = cfg.label;
+        }
+
+        document.getElementById('device-slider').addEventListener('input', e => {
+            deviceCount = parseInt(e.target.value, 10);
+            updateSimulator();
+        });
+
+        // Animated Packet Waveform
+        function initPulseCanvas() {
+            const canvas = document.getElementById('pulseCanvas');
+            const ctx = canvas.getContext('2d');
+            let phase = 0;
+
+            function resize() {
+                const rect = canvas.getBoundingClientRect();
+                canvas.width  = rect.width  * window.devicePixelRatio;
+                canvas.height = rect.height * window.devicePixelRatio;
+                ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            function draw() {
+                const W = canvas.width  / window.devicePixelRatio;
+                const H = canvas.height / window.devicePixelRatio;
+                ctx.clearRect(0, 0, W, H);
+
+                const freqM = 0.02 + (deviceCount / 1000000) * 0.06;
+                const amp5G = H * 0.28;
+
+                // 5G smooth wave
+                ctx.beginPath();
+                ctx.strokeStyle = '#00f0ff';
+                ctx.lineWidth = 2.5;
+                for (let x = 0; x < W; x++) {
+                    const y = H / 2 + Math.sin(x * freqM + phase) * amp5G * Math.cos(x * 0.01);
+                    x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+
+                // 4G jittery wave
+                const jitter = (deviceCount / 1000000) * 14;
+                ctx.beginPath();
+                ctx.strokeStyle = 'rgba(244,63,94,0.65)';
+                ctx.lineWidth = 1.5;
+                for (let x = 0; x < W; x += 4) {
+                    const noise = (Math.random() - 0.5) * jitter;
+                    const y = H / 2 + Math.sin(x * 0.015 - phase * 0.5) * (H * 0.2) + noise;
+                    x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+
+                phase += 0.12;
+                requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
+        // ============================================
+        // 4. IoT GROWTH CHART
+        // ============================================
+        function initGrowthChart() {
+            const ctx = document.getElementById('growthChart').getContext('2d');
+            const grad = ctx.createLinearGradient(0, 0, 0, 280);
+            grad.addColorStop(0, 'rgba(0,240,255,0.42)');
+            grad.addColorStop(1, 'rgba(157,78,221,0.02)');
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['2015 (4G)', '2018', '2020 (Início 5G)', '2023', '2026 (5G SA)', '2030 (Era 6G)'],
+                    datasets: [{
+                        label: 'Dispositivos IoT Conectados (Bilhões)',
+                        data: [3.8, 7.2, 11.3, 16.7, 29.4, 75.0],
+                        borderColor: '#00f0ff',
+                        backgroundColor: grad,
+                        borderWidth: 3, fill: true, tension: 0.4,
+                        pointBackgroundColor: '#9d4edd',
+                        pointBorderColor: '#00f0ff',
+                        pointRadius: 5, pointHoverRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#e2e8f0', font: { family: 'Inter' } } } },
+                    scales: {
+                        x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.1)' } },
+                        y: {
+                            ticks: { color: '#94a3b8', callback: v => v + ' Bi' },
+                            grid: { color: 'rgba(148,163,184,0.1)' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ============================================
+        // INIT
+        // ============================================
+        window.addEventListener('DOMContentLoaded', () => {
+            initComparisonChart('radar');
+            initGrowthChart();
+            updateSimulator();
+            initPulseCanvas();
+        });
+    </script>
+</body>
+</html>
